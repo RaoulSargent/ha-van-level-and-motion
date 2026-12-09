@@ -1,0 +1,22 @@
+name: "HA Van Level and Motion"
+version: "0.8.2"
+slug: "ha_van_level_and_motion"
+description: "Campervan levelling, motion detection and parked-vehicle security using the ST LSM6DS3"
+url: "https://github.com/RaoulSargent/ha-van-level-and-motion/tree/main/ha_van_level_and_motion"
+
+startup: application
+boot: auto
+init: false
+
+arch:
+  - aarch64
+
+devices:
+  - /dev/i2c-1
+
+homeassistant_api: true
+
+services:
+  - "mqtt:need"
+
+image: "ghcr.io/raoulsargent/ha-van-level-and-motion"

@@ -1,0 +1,28 @@
+name: Build and publish Home Assistant app
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ha_van_level_and_motion/**"
+      - ".github/workflows/**"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ha_van_level_and_motion/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+jobs:
+  build-app:
+    name: Build HA Van Level and Motion
+    uses: ./.github/workflows/build-app.yaml
+    with:
+      app: ha_van_level_and_motion
+      publish: ${{ github.event_name != 'pull_request' }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
