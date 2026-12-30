@@ -52,14 +52,6 @@ Before a release:
 
 The image tag must match the `version` in `config.yaml`.
 
-## Important migration note
-
-The old development app used slug `bmi160_test`. This repository uses the new slug
-`ha_van_level_and_motion`. Home Assistant treats these as different app installations,
-so the old app's `/data` volume is not automatically transferred. The existing Pi 3B
-development app should be left untouched. On the production Pi 4, perform a fresh install
-and complete Level Reset only after the sensor is fitted and the van is genuinely level.
-
 ## Licence
 
 This project is licensed under the [MIT License](LICENSE).
