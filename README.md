@@ -3,12 +3,13 @@
 Home Assistant App repository for a Raspberry Pi based campervan levelling and movement
 sensor using the ST LSM6DS3.
 
-This repository contains the **HA Van Level and Motion** app. The three companion
+This repository contains the **HA Van Level and Motion** app. The four companion
 Lovelace dashboard cards are maintained in separate HACS repositories:
 
 - [HA Van Security Card](https://github.com/RaoulSargent/ha-van-security-card)
 - [HA Van Level & Ramp Helper](https://github.com/RaoulSargent/ha-van-level-card)
 - [HA Van Tilt Card](https://github.com/RaoulSargent/ha-van-tilt-card)
+- [HA Van Bubble Level Card](https://github.com/RaoulSargent/ha-van-bubble-level-card)
 
 ## Install the app
 
@@ -61,5 +62,4 @@ and complete Level Reset only after the sensor is fitted and the van is genuinel
 
 ## Licence
 
-No open-source licence has been selected yet. Before inviting community contributions
-or advertising reuse, choose a licence and add the corresponding `LICENSE` file.
+This project is licensed under the [MIT License](LICENSE).
