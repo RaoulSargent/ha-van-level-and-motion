@@ -35,6 +35,7 @@ class SensorSample:
     accel_g: tuple[float, float, float]
     accel_m_s2: tuple[float, float, float]
     gyro_dps: tuple[float, float, float]
+    read_started_at: float | None = None
 
 
 def signed_16(low: int, high: int) -> int:
@@ -133,6 +134,7 @@ class LSM6DS3:
     def read_sample(self) -> SensorSample:
         # Gyroscope registers 0x22-0x27 are followed by
         # accelerometer registers 0x28-0x2D.
+        read_started_at = time.time()
         data = self.read_block(OUTX_L_G, 12)
 
         gyro_raw = tuple(
@@ -158,6 +160,7 @@ class LSM6DS3:
         )
 
         return SensorSample(
+            read_started_at=read_started_at,
             accel_raw=accel_raw,
             gyro_raw=gyro_raw,
             accel_g=accel_g,

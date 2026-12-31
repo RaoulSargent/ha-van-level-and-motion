@@ -183,6 +183,19 @@ def make_state(
     return state
 
 
+def make_level_snapshot(state, read_times):
+    keys = (
+        "van_pitch", "van_roll", "van_level_status", "level_calibration_status",
+        "accel_x_ms2", "accel_y_ms2", "accel_z_ms2",
+    )
+    snapshot = {key: state.get(key) for key in keys}
+    snapshot["read_started_at"] = (
+        min(read_times) if read_times and all(t is not None for t in read_times)
+        else None
+    )
+    return snapshot
+
+
 def update_security_and_publish(
     sample,
     calibration,
@@ -192,19 +205,19 @@ def update_security_and_publish(
     security,
     publisher,
     vehicle_settings,
+    read_times,
 ):
     gps_snapshot = gps_monitor.snapshot()
     security_state, alert_event = security.update(motion_state, gps_snapshot)
-    publisher.update_state(
-        make_state(
-            sample,
-            calibration,
-            accel_window,
-            motion_state,
-            security_state,
-            vehicle_settings,
-        )
+    state = make_state(
+        sample,
+        calibration,
+        accel_window,
+        motion_state,
+        security_state,
+        vehicle_settings,
     )
+    publisher.update_state(state, make_level_snapshot(state, read_times))
 
     if alert_event:
         print(
@@ -282,6 +295,7 @@ def main():
             return 0
 
         accel_window = deque(maxlen=25)
+        read_times = deque(maxlen=25)
         next_sample = time.monotonic()
         next_publish = next_sample
 
@@ -305,12 +319,14 @@ def main():
 
             if recovered:
                 accel_window.clear()
+                read_times.clear()
                 motion_detector.reset_baseline()
                 next_sample = time.monotonic()
                 next_publish = next_sample
 
             last_sample = sample
             accel_window.append(sample.accel_g)
+            read_times.append(sample.read_started_at)
             motion_state = motion_detector.update(sample)
 
             update_security_and_publish(
@@ -322,6 +338,7 @@ def main():
                 security,
                 publisher,
                 vehicle_settings,
+                read_times,
             )
 
             if reset_requested.is_set():
@@ -365,16 +382,20 @@ def main():
                         flush=True,
                     )
                     accel_window.clear()
+                    read_times.clear()
                     if last_sample is not None:
                         accel_window.append(last_sample.accel_g)
+                        read_times.append(last_sample.read_started_at)
                     motion_detector.reset_baseline()
                     motion_state = motion_detector.snapshot()
                 else:
                     success, message = calibration.reset(reset_samples)
                     print(f"Level Reset: {message}", flush=True)
                     accel_window.clear()
+                    read_times.clear()
                     for reading in reset_samples[-25:]:
                         accel_window.append(reading.accel_g)
+                        read_times.append(reading.read_started_at)
 
                 update_security_and_publish(
                     last_sample,
@@ -385,6 +406,7 @@ def main():
                     security,
                     publisher,
                     vehicle_settings,
+                    read_times,
                 )
                 publisher.publish_latest()
                 next_sample = time.monotonic()

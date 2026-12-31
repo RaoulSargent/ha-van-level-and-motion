@@ -17,6 +17,7 @@ DEVICE_NAME = "HA Van Level and Motion"
 DISCOVERY_PREFIX = os.getenv("MQTT_DISCOVERY_PREFIX", "homeassistant")
 
 STATE_TOPIC = f"{DEVICE_ID}/state"
+SNAPSHOT_TOPIC = f"{DEVICE_ID}/level_snapshot"
 AVAILABILITY_TOPIC = f"{DEVICE_ID}/availability"
 HA_STATUS_TOPIC = "homeassistant/status"
 
@@ -117,6 +118,7 @@ class MqttPublisher:
 
         self.state_lock = threading.Lock()
         self.latest_state = None
+        self.latest_snapshot = None
         # The app sets this to True only after the sensor has configured.
         self.sensor_available = False
 
@@ -380,6 +382,25 @@ class MqttPublisher:
                 retain=True,
             )
 
+        snapshot_config = {
+            "name": "Van Level Snapshot",
+            "unique_id": f"{DEVICE_ID}_level_snapshot",
+            "state_topic": SNAPSHOT_TOPIC,
+            "value_template": "{{ value_json.van_level_status }}",
+            "json_attributes_topic": SNAPSHOT_TOPIC,
+            "availability_topic": AVAILABILITY_TOPIC,
+            "payload_available": "online",
+            "payload_not_available": "offline",
+            "entity_category": "diagnostic",
+            "device": DEVICE_INFO,
+        }
+        self.client.publish(
+            f"{DISCOVERY_PREFIX}/sensor/{DEVICE_ID}/level_snapshot/config",
+            payload=json.dumps(snapshot_config),
+            qos=1,
+            retain=True,
+        )
+
         button_config = {
             "name": "Level Reset",
             "unique_id": f"{DEVICE_ID}_level_reset",
@@ -611,15 +632,17 @@ class MqttPublisher:
             flush=True,
         )
 
-    def update_state(self, state):
+    def update_state(self, state, snapshot=None):
         with self.state_lock:
             self.latest_state = state
+            self.latest_snapshot = snapshot
 
     def publish_latest(self):
         if not self.client.is_connected():
             return
         with self.state_lock:
             state = self.latest_state
+            snapshot = self.latest_snapshot
         if state is None:
             return
         self.client.publish(
@@ -628,6 +651,13 @@ class MqttPublisher:
             qos=0,
             retain=True,
         )
+        if snapshot is not None:
+            self.client.publish(
+                SNAPSHOT_TOPIC,
+                payload=json.dumps(snapshot, allow_nan=False),
+                qos=0,
+                retain=True,
+            )
 
     def stop(self):
         print("Stopping MQTT publisher.", flush=True)

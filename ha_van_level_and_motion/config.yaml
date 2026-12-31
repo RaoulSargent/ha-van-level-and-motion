@@ -1,5 +1,5 @@
 name: "HA Van Level and Motion"
-version: "0.8.2"
+version: "0.8.3"
 slug: "ha_van_level_and_motion"
 description: "Campervan levelling, motion detection and parked-vehicle security using the ST LSM6DS3"
 url: "https://github.com/RaoulSargent/ha-van-level-and-motion/tree/main/ha_van_level_and_motion"

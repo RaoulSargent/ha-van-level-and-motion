@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3
+
+- Adds an experimental diagnostic snapshot of the level readings and their oldest
+  I²C read-start time. This timestamp does not establish hardware measurement
+  freshness; the snapshot is not yet suitable for levelling guidance.
+
 ## 0.8.2
 
 - Recovers the motion detector gravity reference after the sensor settles in a new
